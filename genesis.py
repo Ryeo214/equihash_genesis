@@ -19,7 +19,7 @@ from bitcoin.core import *
 from bitcoin.core.script import CScript, OP_CHECKSIG
 from zcash.core import *
 import blockexplorer as be
-from pyblake2 import blake2s
+from hashlib import blake2s
 
 from logger import warn, fatal, verb
 import logger
@@ -74,19 +74,19 @@ def parse_args():
             help="""Select the core chain parameters for PoW limit and parameters
             N and K.""")
     parser.add_argument("-t", "--time",
-            dest="time", action="store", type=int, default=int(time.time()),
+            dest="time", action="store", type=int, default=1754666215,
             help="unix time to set in block header (defaults to current time)")
-    parser.add_argument("-C", "--coinname", dest="coinname", default="Zcash",
+    parser.add_argument("-C", "--coinname", dest="coinname", default="Vibit",
             help="the coin name prepends the blake2s hash of timestamp in pszTimestamp")
     parser.add_argument("-z", "--timestamp", dest="timestamp",
-            default="The Economist 2016-10-29 Known unknown: Another crypto-currency is born. BTC#436254 0000000000000000044f321997f336d2908cf8c8d6893e88dbf067e2d949487d ETH#2521903 483039a6b6bd8bd05f0584f9a078d075e454925eb71c1f13eaff59b405a721bb DJIA close on 27 Oct 2016: 18,169.68",
+            default="Vibit genesis block init",
             help="""the pszTimestamp found in the input coinbase transaction
             script. Will be blake2s'd and then prefixed by coin name. Default
             is Zcash's mainnet pszTimestamp. You may use tokens of the form
             {XYZ}, which will be replaced by the current block index and hash
             of coin XZY (BTC, ETH or ZEC). Always the latest block is retrieved,
             regardless of time argument.""")
-    parser.add_argument("-Z", "--pszTimestamp", dest="pszTimestamp", default=None,
+    parser.add_argument("-Z", "--pszTimestamp", dest="pszTimestamp", default="first chain init",
             help="Specify the pszTimestamp directly. Will ignore options -C and -z")
     parser.add_argument("-p", "--pubkey", dest="pubkey", type=x,
             default=x("04678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5f"),
@@ -95,7 +95,7 @@ def parse_args():
             default=0x1f07ffff,
             help="the target in compact representation, defining a difficulty of 1")
     parser.add_argument("-E", "--extra-nonce", dest="extranonce", type=smartint,
-            default=None,
+            default=486604799,
             help="Usually, the coinbase script contains the nBits as fixed first"
             " data, which in bitcoin is also referred to as extra nonce. This"
             " conventional behaviour can be changed by specifying this parameter"
@@ -105,7 +105,7 @@ def parse_args():
     parser.add_argument("-n", "--nonce", dest="nonce", default=b'\x00'*32,
             type=lbytes32, help="nonce to start with when searching for a valid"
             " equihash solution; parsed as hex, leading zeros may be omitted.")
-    parser.add_argument("-r", "--rounds", dest="rounds", default=1,
+    parser.add_argument("-r", "--rounds", dest="rounds", default=1754666215,
             type=int, help="how many nonces to check at most")
     parser.add_argument("-s", "--solver", dest="solver",
             type=split, default=split("../equihash/equi"),
@@ -118,7 +118,7 @@ def parse_args():
             help="""Set the type of solver explicitly.
             Otherwise GenesisZ tries to infer the type from the binary name
             (equi* -> tromp, sa-solver -> silentarmy)""")
-    parser.add_argument("-T", "--threads", dest="threads", default=1,
+    parser.add_argument("-T", "--threads", dest="threads", default=4,
             type=int, help="How many CPU threads to use when solving with Tromp.")
     parser.add_argument("-v", "--verbose",
             dest="verbose", action="store_true",

@@ -1,3 +1,2 @@
 python-bitcoinlib
-pyblake2
 requests
